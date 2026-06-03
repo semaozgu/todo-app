@@ -4,6 +4,11 @@
   box-sizing: border-box;
 }
 
+/* hidden özniteliği, display:flex/grid gibi kuralları her zaman ezsin */
+[hidden] {
+  display: none !important;
+}
+
 body {
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
   background: linear-gradient(135deg, #667eea, #764ba2);
