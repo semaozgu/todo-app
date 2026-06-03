@@ -1,23 +1,28 @@
--- Supabase: todos tablosu
+-- Supabase: todos tablosu (kullanıcıya özel + Auth)
 -- Dashboard > SQL Editor'a yapıştırıp çalıştır.
 
 create table if not exists public.todos (
   id          bigint generated always as identity primary key,
   text        text not null,
   done        boolean not null default false,
+  user_id     uuid references auth.users(id) on delete cascade default auth.uid(),
   inserted_at timestamptz not null default now()
 );
 
--- Row Level Security'yi aç
+-- Mevcut tabloya kolon ekleme (zaten varsa)
+alter table public.todos
+  add column if not exists user_id uuid references auth.users(id) on delete cascade default auth.uid();
+
+-- Row Level Security
 alter table public.todos enable row level security;
 
--- Basit/public uygulama: kimlik doğrulaması yok, anon anahtarına tam erişim.
--- NOT: Bu, anon key'i bilen herkesin görevleri okuyup yazabileceği anlamına gelir.
--- Gerçek/çok kullanıcılı bir uygulamada bunun yerine auth + kullanıcı bazlı policy kullan.
+-- Her kullanıcı yalnızca kendi görevlerini görür/düzenler.
+-- user_id, insert sırasında auth.uid() ile otomatik dolar.
 drop policy if exists "anon full access" on public.todos;
-create policy "anon full access"
+drop policy if exists "users manage own todos" on public.todos;
+create policy "users manage own todos"
   on public.todos
   for all
-  to anon
-  using (true)
-  with check (true);
+  to authenticated
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);

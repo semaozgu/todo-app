@@ -7,16 +7,56 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="app">
+
+  <!-- ===================== GİRİŞ / KAYIT ===================== -->
+  <div class="app" id="auth-view" hidden>
+    <h1>🔐 Hesabım</h1>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="login">Giriş</button>
+      <button class="tab" data-tab="register">Kayıt Ol</button>
+    </div>
+
+    <!-- Giriş -->
+    <form id="login-form" class="auth-form">
+      <input type="email" id="login-email" placeholder="E-posta" autocomplete="email" required />
+      <input type="password" id="login-password" placeholder="Şifre" autocomplete="current-password" required />
+      <button type="submit">Giriş yap</button>
+    </form>
+
+    <!-- Kayıt -->
+    <form id="register-form" class="auth-form" hidden>
+      <input type="email" id="register-email" placeholder="E-posta" autocomplete="email" required />
+      <input type="password" id="register-password" placeholder="Şifre (en az 6 karakter)" autocomplete="new-password" minlength="6" required />
+      <button type="submit">Kayıt ol</button>
+    </form>
+
+    <!-- OTP doğrulama -->
+    <form id="otp-form" class="auth-form" hidden>
+      <p class="otp-info">
+        <span id="otp-email"></span> adresine gönderilen <strong>6 haneli kodu</strong> gir:
+      </p>
+      <input type="text" id="otp-code" inputmode="numeric" pattern="[0-9]*" maxlength="6"
+             placeholder="______" class="otp-input" autocomplete="one-time-code" required />
+      <button type="submit">Doğrula ve giriş yap</button>
+      <button type="button" id="otp-resend" class="link-btn">Kodu tekrar gönder</button>
+      <button type="button" id="otp-back" class="link-btn">← Geri</button>
+    </form>
+
+    <p id="auth-msg" class="auth-msg"></p>
+  </div>
+
+  <!-- ===================== UYGULAMA ===================== -->
+  <div class="app" id="app-view" hidden>
+    <div class="topbar">
+      <span id="user-email" class="user-email"></span>
+      <button id="logout-btn" class="link-btn">Çıkış</button>
+    </div>
+
     <h1>📝 Yapılacaklar</h1>
 
     <form id="todo-form" class="input-row">
-      <input
-        type="text"
-        id="todo-input"
-        placeholder="Yeni bir görev ekle..."
-        autocomplete="off"
-      />
+      <input type="text" id="todo-input" placeholder="Yeni bir görev ekle..." autocomplete="off" />
       <button type="submit">Ekle</button>
     </form>
 

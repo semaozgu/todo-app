@@ -165,3 +165,119 @@ li .delete:hover {
 #clear-done:hover {
   text-decoration: underline;
 }
+
+/* ===================== AUTH ===================== */
+.tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 18px;
+}
+
+.tab {
+  flex: 1;
+  padding: 10px;
+  border: none;
+  border-radius: 8px;
+  background: #f0f0f0;
+  color: #555;
+  cursor: pointer;
+  font-size: 0.95rem;
+  transition: all 0.2s;
+}
+
+.tab.active {
+  background: #764ba2;
+  color: #fff;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.auth-form input {
+  padding: 12px 14px;
+  border: 2px solid #e2e2e2;
+  border-radius: 10px;
+  font-size: 1rem;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.auth-form input:focus {
+  border-color: #764ba2;
+}
+
+.auth-form > button[type="submit"] {
+  padding: 12px;
+  border: none;
+  border-radius: 10px;
+  background: #764ba2;
+  color: #fff;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.auth-form > button[type="submit"]:hover {
+  background: #5e3a85;
+}
+
+.auth-form > button[type="submit"]:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.link-btn {
+  background: none;
+  border: none;
+  color: #764ba2;
+  cursor: pointer;
+  font-size: 0.9rem;
+  padding: 4px;
+}
+
+.link-btn:hover {
+  text-decoration: underline;
+}
+
+.otp-info {
+  color: #555;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.otp-input {
+  text-align: center;
+  font-size: 1.8rem !important;
+  letter-spacing: 12px;
+  font-weight: bold;
+}
+
+.auth-msg {
+  margin-top: 14px;
+  text-align: center;
+  font-size: 0.9rem;
+  min-height: 1.2em;
+}
+
+.auth-msg.error { color: #d44; }
+.auth-msg.success { color: #2a9d5c; }
+
+/* ===================== TOPBAR ===================== */
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.user-email {
+  font-size: 0.85rem;
+  color: #888;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
