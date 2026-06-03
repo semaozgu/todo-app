@@ -249,11 +249,16 @@ li .delete:hover {
   text-align: center;
 }
 
-.otp-input {
+.verify-icon {
+  font-size: 3rem;
   text-align: center;
-  font-size: 1.8rem !important;
-  letter-spacing: 12px;
-  font-weight: bold;
+}
+
+.otp-hint {
+  color: #999;
+  font-size: 0.82rem;
+  text-align: center;
+  line-height: 1.4;
 }
 
 .auth-msg {

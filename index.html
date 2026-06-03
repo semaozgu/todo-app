@@ -31,17 +31,17 @@
       <button type="submit">Kayıt ol</button>
     </form>
 
-    <!-- OTP doğrulama -->
-    <form id="otp-form" class="auth-form" hidden>
+    <!-- E-posta doğrulama bekleniyor -->
+    <div id="verify-notice" class="auth-form" hidden>
+      <div class="verify-icon">📧</div>
       <p class="otp-info">
-        <span id="otp-email"></span> adresine gönderilen <strong>6 haneli kodu</strong> gir:
+        <strong id="verify-email"></strong> adresine bir <strong>doğrulama bağlantısı</strong> gönderdik.
+        E-postandaki linke tıkladığında hesabın onaylanır ve otomatik olarak giriş yaparsın.
       </p>
-      <input type="text" id="otp-code" inputmode="numeric" pattern="[0-9]*" maxlength="6"
-             placeholder="______" class="otp-input" autocomplete="one-time-code" required />
-      <button type="submit">Doğrula ve giriş yap</button>
-      <button type="button" id="otp-resend" class="link-btn">Kodu tekrar gönder</button>
-      <button type="button" id="otp-back" class="link-btn">← Geri</button>
-    </form>
+      <p class="otp-hint">Bu sekmeyi açık bırakabilirsin. E-posta birkaç dakika içinde gelmezse spam klasörünü kontrol et.</p>
+      <button type="button" id="verify-resend" class="link-btn">Bağlantıyı tekrar gönder</button>
+      <button type="button" id="verify-back" class="link-btn">← Geri</button>
+    </div>
 
     <p id="auth-msg" class="auth-msg"></p>
   </div>

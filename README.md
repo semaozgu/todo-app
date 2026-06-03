@@ -4,6 +4,9 @@ HTML, CSS ve JavaScript ile yapılmış basit bir yapılacaklar listesi. Veriler
 
 ## Özellikler
 
+- E-posta + şifre ile kayıt ve giriş (Supabase Auth)
+- E-posta doğrulama: kayıt sonrası gönderilen bağlantıya tıklayınca otomatik giriş
+- Her kullanıcı yalnızca kendi görevlerini görür (Row Level Security)
 - Görev ekleme, tamamlama ve silme
 - Filtreleme: Tümü / Aktif / Tamamlanan
 - Tamamlananları toplu silme
@@ -28,6 +31,9 @@ GitHub Pages üzerinden yayınlanır (repo ayarları → Pages).
 
 ## Güvenlik notu
 
-`anon` anahtarı tarayıcı tarafında kullanılmak üzere tasarlanmıştır ve herkese açıktır.
-Bu basit uygulamada RLS politikası anon role tam erişim verir; çok kullanıcılı bir
-sürümde Supabase Auth + kullanıcı bazlı politikalar kullanılmalıdır.
+`anon` anahtarı tarayıcı tarafında kullanılmak üzere tasarlanmıştır ve herkese açıktır;
+asıl koruma RLS politikalarındadır. Görevler `auth.uid()` ile kullanıcıya bağlanır,
+böylece her kullanıcı yalnızca kendi verisine erişebilir.
+
+> Not: E-posta doğrulaması ücretsiz planda **magic-link** (bağlantıya tıklama) ile çalışır.
+> E-postaya yazılan 6 haneli kod göndermek için özel bir SMTP sağlayıcısı yapılandırmak gerekir.

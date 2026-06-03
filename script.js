@@ -1,6 +1,9 @@
 // Supabase istemcisi
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+// Magic-link tıklanınca kullanıcının geri döneceği adres
+const REDIRECT_URL = window.location.origin + window.location.pathname;
+
 /* ============================================================
    ELEMANLAR
 ============================================================ */
@@ -11,11 +14,11 @@ const appView = document.getElementById("app-view");
 const tabs = document.querySelectorAll(".tab");
 const loginForm = document.getElementById("login-form");
 const registerForm = document.getElementById("register-form");
-const otpForm = document.getElementById("otp-form");
+const verifyNotice = document.getElementById("verify-notice");
 const authMsg = document.getElementById("auth-msg");
-const otpEmailEl = document.getElementById("otp-email");
-const otpResend = document.getElementById("otp-resend");
-const otpBack = document.getElementById("otp-back");
+const verifyEmailEl = document.getElementById("verify-email");
+const verifyResend = document.getElementById("verify-resend");
+const verifyBack = document.getElementById("verify-back");
 const userEmailEl = document.getElementById("user-email");
 const logoutBtn = document.getElementById("logout-btn");
 
@@ -29,7 +32,7 @@ const filterBtns = document.querySelectorAll(".filter");
 
 let todos = [];
 let filter = "all";
-let pendingEmail = null; // OTP bekleyen e-posta
+let pendingEmail = null; // doğrulama bekleyen e-posta
 
 /* ============================================================
    YARDIMCILAR
@@ -42,10 +45,10 @@ function setMsg(text, type = "") {
 function showAuthForm(name) {
   loginForm.hidden = name !== "login";
   registerForm.hidden = name !== "register";
-  otpForm.hidden = name !== "otp";
-  // OTP ekranında sekmeleri gizle
-  document.querySelector(".tabs").style.display = name === "otp" ? "none" : "flex";
-  if (name !== "otp") {
+  verifyNotice.hidden = name !== "verify";
+  // Doğrulama ekranında sekmeleri gizle
+  document.querySelector(".tabs").style.display = name === "verify" ? "none" : "flex";
+  if (name !== "verify") {
     tabs.forEach((t) => t.classList.toggle("active", t.dataset.tab === name));
   }
   setMsg("");
@@ -70,8 +73,20 @@ function updateView(session) {
 db.auth.onAuthStateChange((_event, session) => updateView(session));
 
 async function initSession() {
+  // Magic-link geri dönüşünde URL'de hata gelebilir (ör. süresi dolmuş bağlantı)
+  const hashParams = new URLSearchParams(window.location.hash.slice(1));
+  const errDesc = hashParams.get("error_description");
+
   const { data } = await db.auth.getSession();
   updateView(data.session);
+
+  if (errDesc && !data.session) {
+    setMsg(decodeURIComponent(errDesc.replace(/\+/g, " ")), "error");
+  }
+  // Token/hata parçacıklarını adres çubuğundan temizle
+  if (window.location.hash) {
+    history.replaceState(null, "", REDIRECT_URL);
+  }
 }
 
 /* ============================================================
@@ -92,16 +107,24 @@ registerForm.addEventListener("submit", async (e) => {
 
   btn.disabled = true;
   setMsg("Kayıt yapılıyor...");
-  const { data, error } = await db.auth.signUp({ email, password });
+  const { data, error } = await db.auth.signUp({
+    email,
+    password,
+    options: { emailRedirectTo: REDIRECT_URL },
+  });
   btn.disabled = false;
 
   if (error) return setMsg(error.message, "error");
 
-  // E-posta onayı açık → henüz oturum yok, OTP gönderildi
+  // E-posta zaten kayıtlı ve onaylıysa Supabase boş identities döndürür
+  if (data.user && data.user.identities && data.user.identities.length === 0) {
+    return setMsg("Bu e-posta zaten kayıtlı. Lütfen giriş yap.", "error");
+  }
+
+  // E-posta onayı açık → henüz oturum yok, doğrulama bağlantısı gönderildi
   pendingEmail = email;
-  otpEmailEl.textContent = email;
-  showAuthForm("otp");
-  setMsg("6 haneli kod e-postana gönderildi.", "success");
+  verifyEmailEl.textContent = email;
+  showAuthForm("verify");
 });
 
 /* ============================================================
@@ -120,47 +143,37 @@ loginForm.addEventListener("submit", async (e) => {
 
   if (!error) return; // onAuthStateChange uygulamayı açar
 
-  // E-posta henüz doğrulanmadıysa OTP adımına geç
+  // E-posta henüz doğrulanmadıysa doğrulama ekranına geç
   if (/confirm/i.test(error.message)) {
     pendingEmail = email;
-    otpEmailEl.textContent = email;
-    await db.auth.resend({ type: "signup", email });
-    showAuthForm("otp");
-    setMsg("Hesabın henüz doğrulanmamış. Yeni bir kod gönderdik.", "success");
+    verifyEmailEl.textContent = email;
+    await db.auth.resend({
+      type: "signup",
+      email,
+      options: { emailRedirectTo: REDIRECT_URL },
+    });
+    showAuthForm("verify");
+    setMsg("Hesabın henüz doğrulanmamış. Yeni bir bağlantı gönderdik.", "success");
     return;
   }
   setMsg(error.message, "error");
 });
 
 /* ============================================================
-   AUTH: OTP DOĞRULAMA
+   AUTH: DOĞRULAMA BAĞLANTISINI TEKRAR GÖNDER
 ============================================================ */
-otpForm.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const token = document.getElementById("otp-code").value.trim();
-  const btn = otpForm.querySelector("button[type=submit]");
-
-  btn.disabled = true;
-  setMsg("Kod doğrulanıyor...");
-  const { error } = await db.auth.verifyOtp({
-    email: pendingEmail,
-    token,
-    type: "signup",
-  });
-  btn.disabled = false;
-
-  if (error) return setMsg("Kod hatalı veya süresi dolmuş.", "error");
-  // Başarılı → onAuthStateChange oturumu açar
-});
-
-otpResend.addEventListener("click", async () => {
+verifyResend.addEventListener("click", async () => {
   if (!pendingEmail) return;
-  setMsg("Kod tekrar gönderiliyor...");
-  const { error } = await db.auth.resend({ type: "signup", email: pendingEmail });
-  setMsg(error ? error.message : "Yeni kod gönderildi.", error ? "error" : "success");
+  setMsg("Bağlantı tekrar gönderiliyor...");
+  const { error } = await db.auth.resend({
+    type: "signup",
+    email: pendingEmail,
+    options: { emailRedirectTo: REDIRECT_URL },
+  });
+  setMsg(error ? error.message : "Yeni bağlantı gönderildi.", error ? "error" : "success");
 });
 
-otpBack.addEventListener("click", () => showAuthForm("login"));
+verifyBack.addEventListener("click", () => showAuthForm("login"));
 
 /* ============================================================
    AUTH: ÇIKIŞ
