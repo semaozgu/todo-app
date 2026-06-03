@@ -1,0 +1,10 @@
+# Editör/araç dosyaları
+.claude/
+.vscode/
+.idea/
+
+# Supabase CLI yerel/temp dosyaları
+supabase/.temp/
+supabase/.branches/
+.env
+*.log
