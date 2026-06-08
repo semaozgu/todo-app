@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "Todo",
+    "slug": "todo-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "scheme": "todomobile",
+    "splash": {
+      "resizeMode": "contain",
+      "backgroundColor": "#764ba2"
+    },
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "edgeToEdgeEnabled": true
+    }
+  }
+}
